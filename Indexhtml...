@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoldPulse Pro | Master Terminal v26.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #030303; 
+            color: #EAEAEA; 
+        }
+        .gold-border { border: 1px solid rgba(212, 175, 55, 0.25); }
+        .gold-glow { box-shadow: 0 0 35px rgba(212, 175, 55, 0.15); }
+        .gold-text { color: #D4AF37; }
+        .gold-bg { background-color: #D4AF37; }
+        .glass-panel { background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(10px); }
+        
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.4s ease; }
+        
+        .guide-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="p-4 max-w-md mx-auto pb-28">
+
+    <!-- TOP CONTROL HEADER -->
+    <div class="flex justify-between items-center mb-4 glass-panel p-4 rounded-2xl gold-border gold-glow">
+        <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+            <div>
+                <h1 class="text-xs font-black tracking-widest text-white uppercase m-0">GoldPulse Core v26.0</h1>
+                <p class="text-[9px] text-zinc-500 uppercase font-bold">Bridge Status: Connected</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <p class="text-[9px] text-zinc-400 font-bold uppercase leading-none">Exness Real9</p>
+            <p class="text-xs font-mono font-black gold-text mt-1">ID: 133994708</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN SECTIONS -->
+    <div class="app-container">
+
+        <!-- 1. HOME SCREEN SECTION -->
+        <div id="home-page" class="page-section active">
+            
+            <!-- TRADING SESSIONS STATUS PANEL WITH DYNAMIC COLORS -->
+            <div class="glass-panel p-4 rounded-2xl gold-border mb-4">
+                <p class="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-2.5">Live Session Tracker (EAT)</p>
+                
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <!-- Tokyo Session -->
+                    <div id="session-tokyo" class="rounded-lg p-2 transition-all duration-300">
+                        <p class="text-[8px] uppercase font-bold tracking-wider">Tokyo</p>
+                        <p class="text-[9px] font-mono mt-0.5">03:00 - 12:00</p>
+                    </div>
+                    <!-- London Session -->
+                    <div id="session-london" class="rounded-lg p-2 transition-all duration-300">
+                        <p class="text-[8px] uppercase font-bold tracking-wider">London</p>
+                        <p class="text-[9px] font-mono mt-0.5">11:00 - 20:00</p>
+                    </div>
+                    <!-- New York Session -->
+                    <div id="session-ny" class="rounded-lg p-2 transition-all duration-300">
+                        <p class="text-[8px] uppercase font-bold tracking-wider">New York</p>
+                        <p class="text-[9px] font-mono mt-0.5">16:00 - 01:00</p>
+                    </div>
+                </div>
+
+                <!-- SESSIONS COLOR KEY GUIDE -->
+                <div class="flex justify-center gap-4 mt-3 pt-2.5 border-t border-zinc-900 text-[8px] uppercase tracking-wider font-black">
+                    <div class="flex items-center gap-1.5 text-green-400">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        Active Session
+                    </div>
+                    <div class="flex items-center gap-1.5 text-yellow-500/70">
+                        <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                        Inactive Session
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASSET PAIR & NEWS DELAY SELECTOR -->
+            <div class="glass-panel p-4 rounded-2xl gold-border mb-4">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-zinc-400">Target &amp; Strategy</span>
+                    <span id="auto-status" class="text-[9px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono">MANUAL ACTIVE</span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <!-- Manual Selection Dropdown -->
+                    <select id="pairSelector" onchange="updatePair(this.value)" class="bg-zinc-900 border border-zinc-800 text-xs font-mono text-white rounded-xl p-3 focus:outline-none focus:border-[#D4AF37] transition-all">
+                        <option value="XAUUSD">XAUUSD (Gold)</option>
+                        <option value="EURUSD">EURUSD (Euro)</option>
+                        <option value="GBPUSD">GBPUSD (Cable)</option>
+                        <option value="USDJPY">USDJPY (Yen)</option>
+                    </select>
+
+                    <!-- Auto Select Switcher -->
+                    <button id="autoSelectBtn" onclick="toggleAutoSelect()" class="bg-zinc-900 hover:bg-zinc-800/80 text-zinc-300 border border-zinc-800 text-xs font-bold uppercase tracking-wider rounded-xl p-3 transition-all flex items-center justify-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-zinc-500" id="auto-indicator"></span>
+                        Auto Select
+                    </button>
+                </div>
+
+                <!-- NEWS FILTER DELAY SELECTOR -->
+                <div class="border-t border-zinc-900 pt-3 flex justify-between items-center">
+                    <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">News Delay Filter:</span>
+                    <select id="newsDelaySelector" onchange="updateNewsDelay(this.value)" class="bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-white rounded-lg p-1.5 focus:outline-none focus:border-[#D4AF37]">
+                        <option value="5">Wait 5 Mins</option>
+                        <option value="15" selected>Wait 15 Mins</option>
+                    </select>
+                </div>
+                
+                <p class="text-[9px] text-zinc-500 italic mt-2 leading-snug" id="pairDesc">
+                    Manual override enabled. Bot is locked exclusively on Gold structural patterns.
+                </p>
+            </div>
+
+            <!-- DYNAMIC TRADINGVIEW MODULE -->
+            <div class="w-full h-60 rounded-2xl overflow-hidden gold-border gold-glow mb-4">
+                <iframe id="tvWidget" src="https://s.tradingview.com/widgetembed/?symbol=FX%3AXAUUSD&interval=15&theme=dark" width="100%" height="100%" frameborder="0" allowfullscreen></iframe>
+            </div>
+
+            <!-- COLLAPSIBLE USER GUIDE ACCORDION -->
+            <div class="mb-4">
+                <button onclick="toggleGuide()" class="w-full flex justify-between items-center bg-zinc-900/80 border border-zinc-800 text-zinc-300 font-bold text-xs uppercase tracking-wider p-3.5 rounded-xl hover:bg-zinc-800/50 transition-all duration-300">
+                    <span class="flex items-center gap-2">📖 Academy Operation Guide</span>
+                    <span id="guide-arrow" class="gold-text transition-transform duration-300">▼</span>
+                </button>
+                <div id="guide-panel" class="guide-content bg-zinc-950/50 rounded-b-xl gold-border border-t-0">
+                    <div class="text-[10px] text-zinc-400 p-4 leading-relaxed space-y-2">
+                        <strong class="gold-text block text-xs uppercase mb-1">Execution Protocol:</strong>
+                        1. Keep MT5 desktop software open on your server device.<br>
+                        2. Execute <code class="text-green-400 bg-black/40 px-1 py-0.5 rounded">python goldpulse_war_machine.py</code> in the terminal console.<br>
+                        3. The system scans economic calendars constantly. Manual or automated orders will pause during high-impact folders and execute exactly 5 or 15 minutes post-impact depending on your preference settings.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SYSTEM CONSOLE OPERATIONAL LOGS -->
+            <div class="glass-panel p-4 rounded-2xl gold-border h-40 overflow-y-auto font-mono text-[10px]">
+                <p class="gold-text font-black uppercase tracking-wider text-[9px] mb-2 border-b border-zinc-800 pb-1">System Operation Logs</p>
+                <div id="console-logs" class="space-y-1 text-zinc-400">
+                    <p class="text-green-400">[00:01] System initialised successfully.</p>
+                    <p>[00:02] Connected to MT5 Desktop Client Loop via port pipeline.</p>
+                    <p class="text-yellow-500" id="currentLog">[00:05] Scanning XAUUSD M15 candles for wick structural failure...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. NEWS & SIGNAL DECISION SECTION -->
+        <div id="news-page" class="page-section">
+            <div class="glass-panel p-5 rounded-2xl gold-border gold-glow">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-white">Live GoldPulse Intelligence</h2>
+                    <span class="px-2 py-1 text-[8px] font-black rounded-md tracking-wider bg-red-950/80 text-red-500 border border-red-800/40">SELL RECOMMENDATION ACTIVE</span>
+                </div>
+
+                <p class="text-xs text-white font-bold mb-3">
+                    ⚠️ Gold (XAUUSD) experiencing severe structural pressure near psychological floor.
+                </p>
+
+                <div class="bg-black/40 border-l-2 border-[#D4AF37] p-3 rounded-r-xl text-[10px] text-zinc-400 leading-relaxed">
+                    <strong class="gold-text uppercase text-[8px] tracking-wider block mb-1">Decision Reasoning:</strong>
+                    Gold slipped over 2% to near $4,020 following heavy hawkish global outlooks and massive dollar momentum. Breaking this structural support confirms heavy selling blocks. Look for downward retests as long as the market prints candle rejections below the $4,050 resistance ceiling.
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ABOUT ME & GOLDPULSE VISION SECTION -->
+        <div id="about-page" class="page-section">
+            <div class="glass-panel p-5 rounded-2xl gold-border gold-glow space-y-4">
+                <div class="flex items-center gap-3 border-b border-zinc-800 pb-3">
+                    <div class="w-10 h-10 rounded-full gold-border flex items-center justify-center font-black text-xs gold-text bg-zinc-900">
+                        TT
+                    </div>
+                    <div>
+                        <h2 class="text-xs font-black uppercase tracking-widest text-white">Tamale Trevor</h2>
+                        <p class="text-[9px] text-zinc-500 uppercase font-bold">Founder &amp; CEO, GoldPulse Academy</p>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-zinc-300 leading-relaxed">
+                    Welcome to <strong class="gold-text">GoldPulse Academy</strong>. Under our system guidelines, we construct premier algorithmic pipelines and custom automated solutions explicitly engineered to trade global markets with clinical mathematical execution.
+                </p>
+
+                <p class="text-[11px] text-zinc-400 leading-relaxed">
+                    Our master strategy centers on identifying liquidity pools, exploiting structural imbalances, and automating mechanical systems to bypass human emotional errors entirely. We don't guess—we calculate.
+                </p>
+            </div>
+        </div>
+
+        <!-- 4. REFERRAL & AFFILIATE MANAGEMENT SCREEN -->
+        <div id="referral-page" class="page-section">
+            <div class="glass-panel p-5 rounded-2xl gold-border gold-glow">
+                <h2 class="text-xs font-black uppercase tracking-widest text-white mb-2">Expand the Network</h2>
+                
+                <div class="bg-zinc-900/50 p-4 rounded-xl border border-zinc-800 mb-4">
+                    <h3 class="text-xs font-black gold-text uppercase tracking-wider mb-1">Ready to trade like the top 1%?</h3>
+                    <p class="text-[10px] text-zinc-400 leading-relaxed">
+                        Stop burning capital fighting market makers. GoldPulse offers automated mechanical trade positioning, real-time algorithmic execution, and zero emotional interference. Invite your team and trade the markets on autopilot!
+                    </p>
+                </div>
+
+                <div class="flex items-center bg-black/40 border border-zinc-800 rounded-xl overflow-hidden p-1">
+                    <input type="text" id="referralInput" value="https://goldpulse.academy/join?ref=trevor" class="flex-grow bg-transparent text-zinc-400 font-mono text-[10px] px-3 focus:outline-none" readonly>
+                    <button onclick="copyLink()" class="px-4 py-2 text-[10px] font-black uppercase tracking-widest gold-bg text-black rounded-lg hover:opacity-90 active:scale-95 transition-all">Copy</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HORIZONTAL SYSTEM FOOTER NAVIGATION -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-black/95 border-t border-zinc-950 backdrop-blur-md z-50">
+        <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+            
+            <button onclick="switchTab('home-page', this)" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 py-1 hover:text-white transition-colors duration-200 active-nav">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="text-[7px] font-bold uppercase tracking-wider">Home</span>
+            </button>
+
+            <button onclick="switchTab('news-page', this)" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 py-1 hover:text-white transition-colors duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 4a2 2 0 00-2-2v3m2 3V10m0 0l-3-3m3 3h-3.5a1.5 1.5 0 01-1.5-1.5V5"></path>
+                </svg>
+                <span class="text-[7px] font-bold uppercase tracking-wider">News</span>
+            </button>
+
+            <button onclick="switchTab('about-page', this)" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 py-1 hover:text-white transition-colors duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                <span class="text-[7px] font-bold uppercase tracking-wider">About</span>
+            </button>
+
+            <button onclick="switchTab('referral-page', this)" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500 py-1 hover:text-white transition-colors duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                </svg>
+                <span class="text-[7px] font-bold uppercase tracking-wider">Invite</span>
+            </button>
+
+            <!-- WHATSAPP DIRECT SUPPORT TO 0702095647 -->
+            <a href="https://wa.me/256702095647?text=Hello%20Trevor,%20I%20need%20assistance%20with%20the%20GoldPulse%20Trading%20Bot." target="_blank" class="flex flex-col items-center justify-center gap-1 text-zinc-500 py-1 hover:text-green-500 transition-colors duration-200">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.705 1.459h.006c6.551 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                <span class="text-[7px] font-bold uppercase tracking-wider text-zinc-500">Support</span>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- FRONT-END UTILITY SCRIPTS -->
+    <script>
+        let autoSelectMode = false;
+        let selectedNewsDelay = 15;
+        const API_URL = "http://127.0.0.1:5000"; 
+
+        // Live Session UI Highlight Logic with Green (Active) and Yellow (Inactive) state updates
+        function updateSessionHighlights() {
+            const now = new Date();
+            const eatHours = now.getHours(); 
+
+            // Sessions parameters
+            const tokyoActive = (eatHours >= 3 && eatHours < 12);
+            const londonActive = (eatHours >= 11 && eatHours < 20);
+            const nyActive = (eatHours >= 16 || eatHours < 1);
+
+            const sessions = [
+                { id: 'session-tokyo', active: tokyoActive },
+                { id: 'session-london', active: londonActive },
+                { id: 'session-ny', active: nyActive }
+            ];
+
+            sessions.forEach(s => {
+                const el = document.getElementById(s.id);
+                if (!el) return;
+
+                if (s.active) {
+                    el.className = "bg-green-950/20 border border-green-500 rounded-lg p-2 transition-all duration-300";
+                    el.querySelector('p:first-child').className = "text-[8px] uppercase text-green-400 font-black tracking-wider";
+                    el.querySelector('p:last-child').className = "text-[9px] font-mono text-green-300 font-bold mt-0.5";
+                } else {
+                    el.className = "bg-yellow-950/5 border border-yellow-600/30 rounded-lg p-2 transition-all duration-300";
+                    el.querySelector('p:first-child').className = "text-[8px] uppercase text-yellow-500/60 font-bold tracking-wider";
+                    el.querySelector('p:last-child').className = "text-[9px] font-mono text-yellow-600/50 mt-0.5";
+                }
+            });
+        }
+
+        async function fetchSystemStatus() {
+            try {
+                const response = await fetch(`${API_URL}/status`);
+                const data = await response.json();
+                document.querySelector(".animate-pulse").className = "w-3 h-3 rounded-full bg-green-500 animate-pulse";
+            } catch (err) {
+                const indicator = document.querySelector(".animate-pulse");
+                if(indicator) indicator.className = "w-3 h-3 rounded-full bg-red-500";
+            }
+            updateSessionHighlights();
+        }
+
+        async function toggleAutoSelect() {
+            autoSelectMode = !autoSelectMode;
+            const btn = document.getElementById("autoSelectBtn");
+            const statusLabel = document.getElementById("auto-status");
+            const pairSelect = document.getElementById("pairSelector");
+            const indicator = document.getElementById("auto-indicator");
+
+            if (autoSelectMode) {
+                btn.classList.add('gold-border', 'gold-text');
+                indicator.className = "w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse";
+                statusLabel.textContent = "ALGO-AUTO ACTIVE";
+                pairSelect.disabled = true;
+                pairSelect.classList.add('opacity-50');
+            } else {
+                btn.classList.remove('gold-border', 'gold-text');
+                indicator.className = "w-2 h-2 rounded-full bg-zinc-500";
+                statusLabel.textContent = "MANUAL ACTIVE";
+                pairSelect.disabled = false;
+                pairSelect.classList.remove('opacity-50');
+            }
+
+            try {
+                await fetch(`${API_URL}/set-mode`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ auto: autoSelectMode, delay: selectedNewsDelay })
+                });
+            } catch(e) { console.log("No backend connected."); }
+        }
+
+        async function updatePair(val) {
+            updateTradingViewWidget(val);
+            try {
+                await fetch(`${API_URL}/select-pair`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ pair: val })
+                });
+            } catch(e) { console.log("No backend connected."); }
+        }
+
+        async function updateNewsDelay(val) {
+            selectedNewsDelay = parseInt(val);
+            const logs = document.getElementById("console-logs");
+            logs.innerHTML += `<p class="text-yellow-500">[System] News Filter update: Locked to ${selectedNewsDelay}m delay.</p>`;
+            logs.scrollTop = logs.scrollHeight;
+
+            try {
+                await fetch(`${API_URL}/set-news-delay`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ delay: selectedNewsDelay })
+                });
+            } catch(e) { console.log("No backend connected."); }
+        }
+
+        function updateTradingViewWidget(symbol) {
+            let tvSymbol = "FX:EURUSD";
+            if (symbol === "XAUUSD") tvSymbol = "FX:XAUUSD";
+            else if (symbol === "GBPUSD") tvSymbol = "FX:GBPUSD";
+            else if (symbol === "USDJPY") tvSymbol = "FX:USDJPY";
+            document.getElementById("tvWidget").src = `https://s.tradingview.com/widgetembed/?symbol=${tvSymbol}&interval=15&theme=dark`;
+        }
+
+        function switchTab(pageId, element) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active-nav'));
+            document.getElementById(pageId).classList.add('active');
+            element.classList.add('active-nav');
+            applyNavActiveStyles();
+        }
+
+        function applyNavActiveStyles() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.classList.contains('active-nav')) {
+                    btn.classList.remove('text-zinc-500');
+                    btn.classList.add('gold-text');
+                } else {
+                    btn.classList.remove('gold-text');
+                    btn.classList.add('text-zinc-500');
+                }
+            });
+        }
+
+        function toggleGuide() {
+            const panel = document.getElementById("guide-panel");
+            const arrow = document.getElementById("guide-arrow");
+            if (panel.style.maxHeight && panel.style.maxHeight !== "0px") {
+                panel.style.maxHeight = "0px";
+                arrow.style.transform = "rotate(0deg)";
+            } else {
+                panel.style.maxHeight = panel.scrollHeight + "px";
+                arrow.style.transform = "rotate(180deg)";
+            }
+        }
+
+        function copyLink() {
+            const copyText = document.getElementById("referralInput");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+
+            const copyBtn = event.target;
+            copyBtn.textContent = "Copied";
+            copyBtn.style.backgroundColor = "#22c55e";
+            copyBtn.style.color = "#ffffff";
+
+            setTimeout(() => {
+                copyBtn.textContent = "Copy";
+                copyBtn.style.backgroundColor = "#D4AF37";
+                copyBtn.style.color = "#000000";
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyNavActiveStyles();
+            updateSessionHighlights();
+            setInterval(fetchSystemStatus, 5000);
+        });
+    </script>
+</body>
+</html>
